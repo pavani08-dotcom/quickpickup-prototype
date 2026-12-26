@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuickPickup — Order &amp; Advance Lookup (Prototype)</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --ink: #172033;
+      --muted: #5f6c85;
+      --line: #e2e8f0;
+      --primary: #3b4cca;
+      --primary-hover: #2f3ea8;
+      --green: #0f766e;
+      --green-bg: #e6f7f5;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --blue: #1d4ed8;
+      --blue-bg: #e8f0fe;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --slate-bg: #eef2f6;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(23, 32, 51, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+      padding-bottom: 48px;
+    }
+
+    .demo-banner {
+      background: #172033;
+      color: #f8fafc;
+      text-align: center;
+      font-size: 12px;
+      padding: 7px 14px;
+      letter-spacing: 0.01em;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 20px 16px 0;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .brand h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 0.15s ease, transform 0.05s ease, border-color 0.15s ease;
+    }
+
+    button:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--line);
+    }
+    .btn-secondary:hover { background: var(--slate-bg); }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .btn-green {
+      background: var(--green-bg);
+      color: var(--green);
+      border-color: #b7e4df;
+    }
+    .btn-green:hover { background: #d0f0ec; }
+
+    .btn-amber {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border-color: #fcd34d;
+    }
+    .btn-amber:hover { background: #fde68a; }
+
+    .btn-blue {
+      background: var(--blue-bg);
+      color: var(--blue);
+      border-color: #bfdbfe;
+    }
+    .btn-blue:hover { background: #dbeafe; }
+
+    .btn-danger-ghost {
+      background: transparent;
+      color: var(--muted);
+      border-color: transparent;
+    }
+    .btn-danger-ghost:hover { background: var(--red-bg); color: var(--red); }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 700;
+      margin-top: 4px;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-value.warn { color: var(--amber); }
+    .stat-value.ready { color: var(--green); }
+
+    .controls {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .search-input {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 14px;
+      color: var(--ink);
+      background: #fafbff;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(59, 76, 202, 0.12);
+    }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      background: var(--slate-bg);
+      color: var(--muted);
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .order-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .order-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .order-main { flex: 1 1 300px; min-width: 240px; }
+
+    .order-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .order-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      background: #eef0ff;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .customer-name {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .badge-progress { background: var(--blue-bg); color: var(--blue); }
+    .badge-ready { background: var(--green-bg); color: var(--green); }
+    .badge-delivered { background: var(--slate-bg); color: var(--muted); }
+    .badge-meta { background: #f1f5f9; color: #475569; text-transform: none; font-weight: 600; }
+
+    .order-item {
+      font-size: 14px;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .order-meta {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .order-side {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      min-width: 190px;
+    }
+
+    .money-box {
+      text-align: right;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .money-balance {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--amber);
+    }
+
+    .money-balance.paid { color: var(--green); }
+
+    .action-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .empty-state {
+      text-align: center;
+      background: var(--surface);
+      border: 1px dashed var(--line);
+      border-radius: var(--radius);
+      padding: 36px 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 480px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-header h2 { font-size: 18px; }
+
+    .field { margin-bottom: 12px; }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font: inherit;
+      font-size: 14px;
+      color: var(--ink);
+      background: #fff;
+    }
+
+    .field input:focus, .field select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 76, 202, 0.12);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .balance-preview {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .error-msg {
+      color: var(--red);
+      background: var(--red-bg);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #172033;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 60;
+    }
+
+    .toast.show { opacity: 1; }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 22px;
+    }
+
+    @media (max-width: 640px) {
+      .summary-grid { grid-template-columns: 1fr 1fr; }
+      .summary-grid .stat-card:last-child { grid-column: 1 / -1; }
+      .order-side { width: 100%; align-items: flex-start; border-top: 1px solid var(--line); padding-top: 10px; }
+      .money-box { text-align: left; }
+      .action-row { justify-content: flex-start; }
+      .two-col { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-banner">
+    DEMO PROTOTYPE — Uses sample dummy data only (no real customer names, phone numbers, or financial records).
+  </div>
+
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>QuickPickup</h1>
+        <p>Fast order status, advance paid &amp; balance lookup for small custom-order shops (no AI needed).</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn-secondary" id="resetBtn" type="button">Reset Demo</button>
+        <button class="btn-primary" id="newOrderBtn" type="button">+ New Order</button>
+      </div>
+    </header>
+
+    <section class="summary-grid" aria-label="Order summary">
+      <div class="stat-card">
+        <div class="stat-label">Active Orders</div>
+        <div class="stat-value" id="statActive">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Ready for Pickup</div>
+        <div class="stat-value ready" id="statReady">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Balance Due</div>
+        <div class="stat-value warn" id="statBalance">₹0</div>
+      </div>
+    </section>
+
+    <section class="controls">
+      <div class="search-row">
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="Search by customer label, order ID (e.g. ORD-102), item, Optical / Print..."
+          aria-label="Search orders"
+        />
+      </div>
+      <div class="chips" role="tablist" aria-label="Filter orders">
+        <button class="chip active" data-filter="all" type="button">All</button>
+        <button class="chip" data-filter="in_progress" type="button">In Progress</button>
+        <button class="chip" data-filter="ready" type="button">Ready</button>
+        <button class="chip" data-filter="balance_due" type="button">Balance Due</button>
+        <button class="chip" data-filter="delivered" type="button">Delivered</button>
+      </div>
+    </section>
+
+    <section class="order-list" id="orderList" aria-live="polite"></section>
+
+    <footer>
+      Built as an optional rough prototype for the SmartDocs Associate Developer AI Challenge · Stored locally in this browser (<code>localStorage</code>).
+    </footer>
+  </div>
+
+  <!-- Add Order Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">Add New Order</h2>
+        <button class="btn-secondary btn-sm" id="closeModalBtn" type="button">Close</button>
+      </div>
+      <div class="error-msg" id="formError"></div>
+      <form id="orderForm" novalidate>
+        <div class="field">
+          <label for="customerInput">Customer Name / Tag *</label>
+          <input id="customerInput" type="text" placeholder="e.g., Customer A (Token 14)" maxlength="60" required />
+        </div>
+        <div class="field">
+          <label for="itemInput">Order Item *</label>
+          <input id="itemInput" type="text" placeholder="e.g., Blue-cut spectacles or 4x6 Flex Banner" maxlength="90" required />
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label for="shopTypeInput">Shop Type</label>
+            <select id="shopTypeInput">
+              <option value="Print Studio">Print Studio</option>
+              <option value="Optical">Optical</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sourceInput">Order Source</label>
+            <select id="sourceInput">
+              <option value="Walk-in">Walk-in</option>
+              <option value="WhatsApp">WhatsApp</option>
+            </select>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label for="totalInput">Total Amount (₹) *</label>
+            <input id="totalInput" type="number" min="0" step="1" placeholder="e.g., 1500" required />
+          </div>
+          <div class="field">
+            <label for="advanceInput">Advance Paid (₹) *</label>
+            <input id="advanceInput" type="number" min="0" step="1" value="0" required />
+          </div>
+        </div>
+        <div class="balance-preview">
+          <span>Auto-calculated Balance Due:</span>
+          <span id="balancePreview">₹0</span>
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label for="dueInput">Promised Pickup Date *</label>
+            <input id="dueInput" type="date" required />
+          </div>
+          <div class="field">
+            <label for="statusInput">Initial Status</label>
+            <select id="statusInput">
+              <option value="in_progress">In Progress</option>
+              <option value="ready">Ready</option>
+            </select>
+          </div>
+        </div>
+        <div class="action-row" style="margin-top: 8px;">
+          <button class="btn-secondary" id="cancelFormBtn" type="button">Cancel</button>
+          <button class="btn-primary" type="submit">Save Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "quickpickup_demo_orders_v1";
+
+      const DEMO_ORDERS = [
+        {
+          id: "ORD-101",
+          customer: "Demo Customer A",
+          item: "3x5 ft Flex Banner Printing",
+          shopType: "Print Studio",
+          source: "WhatsApp",
+          total: 900,
+          advance: 400,
+          dueDate: "2026-12-25",
+          status: "ready"
+        },
+        {
+          id: "ORD-102",
+          customer: "Demo Customer B",
+          item: "Full-Rim Frame + Anti-Glare Lens",
+          shopType: "Optical",
+          source: "Walk-in",
+          total: 2400,
+          advance: 1000,
+          dueDate: "2026-12-26",
+          status: "in_progress"
+        },
+        {
+          id: "ORD-103",
+          customer: "Demo Customer C",
+          item: "Framed Family Portrait (12x18)",
+          shopType: "Print Studio",
+          source: "Walk-in",
+          total: 650,
+          advance: 650,
+          dueDate: "2026-12-24",
+          status: "ready"
+        },
+        {
+          id: "ORD-104",
+          customer: "Demo Customer D",
+          item: "Bifocal Spectacles (Metal Frame)",
+          shopType: "Optical",
+          source: "Walk-in",
+          total: 3200,
+          advance: 1500,
+          dueDate: "2026-12-27",
+          status: "in_progress"
+        },
+        {
+          id: "ORD-105",
+          customer: "Demo Customer E",
+          item: "Passport Photos + Invitation Cards",
+          shopType: "Print Studio",
+          source: "WhatsApp",
+          total: 450,
+          advance: 450,
+          dueDate: "2026-12-22",
+          status: "delivered"
+        }
+      ];
+
+      let orders = loadOrders();
+      let activeFilter = "all";
+
+      const orderListEl = document.getElementById("orderList");
+      const searchInput = document.getElementById("searchInput");
+      const statActive = document.getElementById("statActive");
+      const statReady = document.getElementById("statReady");
+      const statBalance = document.getElementById("statBalance");
+      const modalBackdrop = document.getElementById("modalBackdrop");
+      const orderForm = document.getElementById("orderForm");
+      const formError = document.getElementById("formError");
+      const totalInput = document.getElementById("totalInput");
+      const advanceInput = document.getElementById("advanceInput");
+      const balancePreview = document.getElementById("balancePreview");
+      const dueInput = document.getElementById("dueInput");
+      const toastEl = document.getElementById("toast");
+
+      function loadOrders() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (err) {
+          console.warn("Could not read localStorage, falling back to demo data.");
+        }
+        return DEMO_ORDERS.map(o => ({ ...o }));
+      }
+
+      function saveOrders() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+        } catch (err) {
+          console.warn("Could not persist to localStorage.");
+        }
+      }
+
+      function escapeHtml(text) {
+        return String(text)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatINR(num) {
+        return "₹" + Number(num || 0).toLocaleString("en-IN");
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2000);
+      }
+
+      function getBalance(order) {
+        return Math.max(0, Number(order.total) - Number(order.advance));
+      }
+
+      function statusLabel(status) {
+        if (status === "in_progress") return "In Progress";
+        if (status === "ready") return "Ready";
+        return "Delivered";
+      }
+
+      function statusClass(status) {
+        if (status === "in_progress") return "badge-progress";
+        if (status === "ready") return "badge-ready";
+        return "badge-delivered";
+      }
+
+      function nextOrderId() {
+        let maxNum = 100;
+        for (const o of orders) {
+          const match = String(o.id).match(/(\d+)$/);
+          if (match) maxNum = Math.max(maxNum, Number(match[1]));
+        }
+        return "ORD-" + (maxNum + 1);
+      }
+
+      function render() {
+        const activeCount = orders.filter(o => o.status !== "delivered").length;
+        const readyCount = orders.filter(o => o.status === "ready").length;
+        const totalBal = orders
+          .filter(o => o.status !== "delivered")
+          .reduce((sum, o) => sum + getBalance(o), 0);
+
+        statActive.textContent = activeCount;
+        statReady.textContent = readyCount;
+        statBalance.textContent = formatINR(totalBal);
+
+        const q = searchInput.value.trim().toLowerCase();
+        const filtered = orders.filter(o => {
+          if (activeFilter === "in_progress" && o.status !== "in_progress") return false;
+          if (activeFilter === "ready" && o.status !== "ready") return false;
+          if (activeFilter === "delivered" && o.status !== "delivered") return false;
+          if (activeFilter === "balance_due" && getBalance(o) <= 0) return false;
+
+          if (!q) return true;
+          const haystack = [o.id, o.customer, o.item, o.shopType, o.source, o.dueDate]
+            .join(" ")
+            .toLowerCase();
+          return haystack.includes(q);
+        });
+
+        if (filtered.length === 0) {
+          orderListEl.innerHTML = `
+            <div class="empty-state">
+              No matching orders found. Try clearing the search or clicking <strong>+ New Order</strong>.
+            </div>
+          `;
+          return;
+        }
+
+        orderListEl.innerHTML = filtered.map(o => {
+          const bal = getBalance(o);
+          return `
+            <article class="order-card" data-id="${escapeHtml(o.id)}">
+              <div class="order-main">
+                <div class="order-top">
+                  <span class="order-id">${escapeHtml(o.id)}</span>
+                  <span class="customer-name">${escapeHtml(o.customer)}</span>
+                  <span class="badge ${statusClass(o.status)}">${statusLabel(o.status)}</span>
+                  <span class="badge badge-meta">${escapeHtml(o.shopType)}</span>
+                </div>
+                <div class="order-item">${escapeHtml(o.item)}</div>
+                <div class="order-meta">
+                  <span>Source: <strong>${escapeHtml(o.source)}</strong></span>
+                  <span>Pickup: <strong>${escapeHtml(o.dueDate)}</strong></span>
+                </div>
+              </div>
+              <div class="order-side">
+                <div class="money-box">
+                  Total ${formatINR(o.total)} · Advance ${formatINR(o.advance)}<br />
+                  <span class="money-balance ${bal === 0 ? "paid" : ""}">
+                    ${bal === 0 ? "Paid in full" : "Balance: " + formatINR(bal)}
+                  </span>
+                </div>
+                <div class="action-row">
+                  ${o.status === "in_progress"
+                    ? `<button class="btn-blue btn-sm" data-action="ready" data-id="${escapeHtml(o.id)}" type="button">Mark Ready</button>`
+                    : ""}
+                  ${bal > 0
+                    ? `<button class="btn-amber btn-sm" data-action="pay" data-id="${escapeHtml(o.id)}" type="button">Collect ${formatINR(bal)}</button>`
+                    : ""}
+                  ${o.status !== "delivered"
+                    ? `<button class="btn-green btn-sm" data-action="deliver" data-id="${escapeHtml(o.id)}" type="button">Mark Delivered</button>`
+                    : ""}
+                  <button class="btn-danger-ghost btn-sm" data-action="delete" data-id="${escapeHtml(o.id)}" type="button" title="Delete order">Delete</button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      function openModal() {
+        formError.style.display = "none";
+        orderForm.reset();
+        advanceInput.value = "0";
+        dueInput.value = "2026-12-26";
+        updateBalancePreview();
+        modalBackdrop.classList.add("open");
+        document.getElementById("customerInput").focus();
+      }
+
+      function closeModal() {
+        modalBackdrop.classList.remove("open");
+      }
+
+      function updateBalancePreview() {
+        const total = Number(totalInput.value);
+        const adv = Number(advanceInput.value);
+        if (isNaN(total) || isNaN(adv) || total < 0 || adv < 0) {
+          balancePreview.textContent = "—";
+          return;
+        }
+        const diff = total - adv;
+        balancePreview.textContent = diff < 0 ? "Invalid (> total)" : formatINR(diff);
+        balancePreview.style.color = diff < 0 ? "var(--red)" : diff === 0 ? "var(--green)" : "var(--amber)";
+      }
+
+      // Event bindings
+      document.getElementById("newOrderBtn").addEventListener("click", openModal);
+      document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+      document.getElementById("cancelFormBtn").addEventListener("click", closeModal);
+      modalBackdrop.addEventListener("click", e => {
+        if (e.target === modalBackdrop) closeModal();
+      });
+
+      totalInput.addEventListener("input", updateBalancePreview);
+      advanceInput.addEventListener("input", updateBalancePreview);
+      searchInput.addEventListener("input", render);
+
+      document.querySelectorAll(".chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+          chip.classList.add("active");
+          activeFilter = chip.dataset.filter;
+          render();
+        });
+      });
+
+      orderForm.addEventListener("submit", e => {
+        e.preventDefault();
+        const customer = document.getElementById("customerInput").value.trim();
+        const item = document.getElementById("itemInput").value.trim();
+        const shopType = document.getElementById("shopTypeInput").value;
+        const source = document.getElementById("sourceInput").value;
+        const total = Number(totalInput.value);
+        const advance = Number(advanceInput.value);
+        const dueDate = dueInput.value;
+        const status = document.getElementById("statusInput").value;
+
+        let error = "";
+        if (!customer) error = "Please enter a customer name or token tag.";
+        else if (!item) error = "Please enter the order item description.";
+        else if (!dueDate) error = "Please pick a promised delivery/pickup date.";
+        else if (isNaN(total) || total <= 0) error = "Total amount must be greater than ₹0.";
+        else if (isNaN(advance) || advance < 0) error = "Advance paid cannot be negative.";
+        else if (advance > total) error = "Advance paid cannot exceed the total amount.";
+
+        if (error) {
+          formError.textContent = error;
+          formError.style.display = "block";
+          return;
+        }
+
+        const newOrder = {
+          id: nextOrderId(),
+          customer,
+          item,
+          shopType,
+          source,
+          total,
+          advance,
+          dueDate,
+          status
+        };
+
+        orders.unshift(newOrder);
+        saveOrders();
+        closeModal();
+        render();
+        showToast("Added " + newOrder.id);
+      });
+
+      orderListEl.addEventListener("click", e => {
+        const btn = e.target.closest("button[data-action]");
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+        const order = orders.find(o => o.id === id);
+        if (!order) return;
+
+        if (action === "ready") {
+          order.status = "ready";
+          showToast(id + " marked Ready");
+        } else if (action === "pay") {
+          order.advance = order.total;
+          showToast("Collected balance for " + id);
+        } else if (action === "deliver") {
+          if (getBalance(order) > 0) {
+            const ok = confirm(
+              id + " still has " + formatINR(getBalance(order)) +
+              " balance due. Mark full payment collected and delivered?"
+            );
+            if (!ok) return;
+            order.advance = order.total;
+          }
+          order.status = "delivered";
+          showToast(id + " marked Delivered");
+        } else if (action === "delete") {
+          if (!confirm("Delete " + id + "?")) return;
+          orders = orders.filter(o => o.id !== id);
+          showToast("Deleted " + id);
+        }
+
+        saveOrders();
+        render();
+      });
+
+      document.getElementById("resetBtn").addEventListener("click", () => {
+        if (!confirm("Reset back to the original sample demo orders?")) return;
+        orders = DEMO_ORDERS.map(o => ({ ...o }));
+        saveOrders();
+        searchInput.value = "";
+        activeFilter = "all";
+        document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.dataset.filter === "all"));
+        render();
+        showToast("Demo data reset");
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
